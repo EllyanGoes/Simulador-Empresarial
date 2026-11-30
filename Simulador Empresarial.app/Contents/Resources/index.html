@@ -150,7 +150,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .news{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px}.ncols{columns:2 280px;column-gap:28px}.nitem{break-inside:avoid;margin:0 0 18px}.nitem h4{font-size:19px;text-align:center;margin:0 0 6px;text-transform:uppercase}.nitem p{margin:0;text-align:justify;white-space:pre-line;font-size:15px}.nhl h4{font-size:26px}.nhl p{font-size:17px}
 .ninfo{background:#eeeeee;border-radius:8px;padding:10px}.ninfo h4{text-align:center;margin:4px 0 8px}
 @media(max-width:900px){.news{grid-template-columns:minmax(0,1fr)}}
-.home{position:fixed;inset:0;z-index:60;background:radial-gradient(1200px 600px at 20% 0%,#4f8ad0 0%,#2a5a9a 45%,#132a4a 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.home{position:fixed;inset:0;z-index:60;background:radial-gradient(1200px 600px at 20% 0%,#4f8ad0 0%,#2a5a9a 45%,#132a4a 100%);display:flex;padding:20px;overflow:auto;overscroll-behavior:contain}.home>.hcard{margin:auto}
+html:has(.home:not(.off)),body:has(.home:not(.off)){overflow:hidden}
 .home.off{display:none}
 .bnf{margin:14px 0 4px;background:#f4f8fd;border:1px solid #d9e6f5;border-radius:10px;padding:10px 14px}.bnf summary{cursor:pointer;font-weight:700;font-size:15px;color:#1a4f9c}.bnf ul{margin:8px 0 2px;padding-left:20px;font-size:13.5px;line-height:1.45}.bnf li{margin:4px 0}
 .hcard{background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:720px;padding:28px 30px}
@@ -2945,7 +2946,7 @@ const CHAL = [
   { id: 'per3', t: 'Feche 3 períodos de simulação', xp: 30, ok: (C) => C.per.length >= 3 },
   { id: 'semdica', t: 'Resolva um caso de finanças sem usar dica', xp: 30, ok: (C) => C.cases.some((x) => (x.xpParts || []).some((p) => /Sem usar dicas/.test(p[0]))) },
   { id: 'caso80', t: 'Tire 60 pontos ou mais (80%) num caso', xp: 30, ok: (C) => C.cases.some((x) => (x.score || 0) >= 60) },
-  { id: 'fcase', t: 'Conclua um caso de fluxo de caixa (VPL e TIR)', xp: 30, ok: (C) => C.cases.some((x) => x.kind === 'fc' || x.kind === 'fcr') },
+  { id: 'fcase', t: 'Conclua um caso de fluxo de caixa (VPL e TIR)', xp: 30, ok: (C) => C.cases.some((x) => x.kind === 'fc' || x.kind === 'fcr' || x.kind === 'fcp') },
   { id: 'evacase', t: 'Conclua um caso de modelo dinâmico e EVA', xp: 30, ok: (C) => C.cases.some((x) => x.kind === 'eva' || !x.kind) }];
 function weekChallenges(wk) { const k = wk || weekKey(), n = sum([...k].map((ch) => ch.charCodeAt(0))); const simI = [0, 1, 2, 3, 4, 5], caseI = [6, 7, 8, 9];
   return [CHAL[simI[n % 6]], CHAL[simI[(n + 3) % 6] === simI[n % 6] ? simI[(n + 1) % 6] : simI[(n + 3) % 6]], CHAL[caseI[n % 4]]]; }
@@ -3532,7 +3533,7 @@ document.addEventListener('click', (e) => {
 }, true);
 
 // ================================================ JOGO: jogadores, saves, configurações, cronômetro, cenários
-const APPVER = '21/11 01:30';
+const APPVER = '29/11 22:50';
 const SKEY = 'simEnividia.store.v1';
 // N empresas no mercado: o tamanho do mercado acompanha o número de empresas (4 = jogo original)
 function setCompanies(p, n) { n = Math.max(2, Math.min(6, +n || 4)); p.nCompanies = n; delete p.marketScale; delete p.nRegions; return p; }
@@ -3627,10 +3628,10 @@ function showHome(step) {
         <div class="acts"><button class="btn pri" data-open="${x.id}">${x.ended ? 'Ver' : 'Continuar'}</button><button class="btn" data-ren="${x.id}">Renomear</button><button class="btn" data-del="${x.id}" style="color:#d0021b;border-color:#d0021b">Excluir</button></div></div>`; }).join('')}</div>`
     : '<p class="note">Nenhum jogo salvo ainda.</p>'}
     <div class="hsec"><h2>Casos de Finanças</h2><button class="btn pri" id="bCases">${fo ? 'Abrir casos' : 'Novo caso'}</button></div>
-    ${fo || fh.length ? `<div class="slist">${fo ? `<div class="slot"><div><b>Caso ${fo.seed}</b><span class="tag" style="background:#fdf3cf;color:#7a5a00">em andamento</span><span class="tag">${fo.kind === 'fc' ? 'Fluxo de caixa · Simples' : fo.kind === 'fcr' ? 'Fluxo de caixa · Lucro Real' : 'Modelo dinâmico e EVA'}</span>
+    ${fo || fh.length ? `<div class="slist">${fo ? `<div class="slot"><div><b>Caso ${fo.seed}</b><span class="tag" style="background:#fdf3cf;color:#7a5a00">em andamento</span><span class="tag">${fo.kind === 'fc' ? 'Fluxo de caixa · Simples' : fo.kind === 'fcr' ? 'Fluxo de caixa · Lucro Real' : fo.kind === 'fcp' ? 'Fluxo de caixa · Lucro Presumido' : 'Modelo dinâmico e EVA'}</span>
         <div class="meta">${Object.keys(fo.okSet || {}).length} de ${fo.n || 42} campos certos · tempo ${fclock(fo.sec || 0)}<br>Salvo em ${new Date(fo.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div></div>
         <div class="acts"><button class="btn pri" id="bCaseResume">Continuar</button><button class="btn" id="bCaseDrop" style="color:#d0021b;border-color:#d0021b">Descartar</button></div></div>` : ''}
-      ${fh.slice(0, 5).map((x, i) => `<div class="slot ended"><div><b>Caso ${x.seed}</b><span class="tag">arquivado</span><span class="tag">${x.kind === 'fc' ? 'Fluxo de caixa · Simples' : x.kind === 'fcr' ? 'Fluxo de caixa · Lucro Real' : 'Modelo dinâmico e EVA'}</span><span class="tag">${esc(x.type)}</span>
+      ${fh.slice(0, 5).map((x, i) => `<div class="slot ended"><div><b>Caso ${x.seed}</b><span class="tag">arquivado</span><span class="tag">${x.kind === 'fc' ? 'Fluxo de caixa · Simples' : x.kind === 'fcr' ? 'Fluxo de caixa · Lucro Real' : x.kind === 'fcp' ? 'Fluxo de caixa · Lucro Presumido' : 'Modelo dinâmico e EVA'}</span><span class="tag">${esc(x.type)}</span>
         <div class="meta">Nota ${f2(x.score)} de 75 · ${x.ok} de ${x.n} campos certos · tempo ${fclock(x.sec)} · <b style="color:#7a4d00">+${x.xp != null ? x.xp : Math.round(x.score)} XP</b><br>Arquivado em ${new Date(x.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div></div>
         <div class="acts">${x.snap ? `<button class="btn pri" data-caseview="${i}">Ver resolução</button>` : ''}<button class="btn" data-caseagain="${x.seed}" data-casekind="${x.kind || 'eva'}">Refazer</button></div></div>`).join('')}</div>${fh.length > 5 ? `<p class="note">Mais ${fh.length - 5} em Casos arquivados, em “${fo ? 'Abrir casos' : 'Novo caso'}”.</p>` : ''}`
     : '<p class="note">Nenhum caso resolvido ainda.</p>'}
@@ -4132,7 +4133,15 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('.menu')) closeMenus();
 });
 function closeMenus() { document.querySelectorAll('.sub.open').forEach((x) => x.classList.remove('open')); document.querySelectorAll('.menu').forEach((m) => { m.classList.remove('open'); m.firstElementChild.setAttribute('aria-expanded', 'false'); }); }
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenus(); document.querySelectorAll('.dlg.on').forEach((d) => d.classList.remove('on')); } });
+// Esc fecha o popup que está por cima (aviso, XP, dica, resumo, janela de diálogo, menu)
+window.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return;
+  const rm = (el) => { el.remove(); e.preventDefault(); e.stopImmediatePropagation(); return true; };
+  for (const id of ['fcNote', 'fcXP']) { const el = document.getElementById(id); if (el) return rm(el); }
+  const tip = document.querySelector('.fctip'); if (tip) return rm(tip);
+  const cg = document.getElementById('fcCg'); if (cg) return rm(cg);
+  const dl = [...document.querySelectorAll('.dlg.on')].pop(); if (dl) { dl.classList.remove('on'); e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if (document.querySelector('.menu.open, .sub.open')) { closeMenus(); e.preventDefault(); return; }
+  closeMenus(); }, true);
 $('perSel').onchange = (e) => { viewKey = e.target.value; render(); };
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== page && (PAGES[h])) { page = h; render(); } });
 $('bConfirm').onclick = () => {
@@ -4383,6 +4392,50 @@ if (store.last && store.last.player && store.players[store.last.player]) { cur =
     return F;
   }
 
+  // ---------- caso de fluxo de caixa (Lucro Presumido) ----------
+  function generateFCP(seed) {
+    if (seed === 1) return finishFCP({ seed, firm: FIRMS[0], n: 20, inv: 1000000, cgp: 10, q: 6000, p: 150, ti: 8.65, cv: 50, gf: 100000, vr: 200000, pres: 8, ir: 34, tma: 15, given: 1 });
+    const R = rng(seed * 92821 + 37), u = (a, b) => a + (b - a) * R(), pick = (a) => a[Math.floor(R() * a.length)], wantPos = R() < 0.6;
+    for (let tries = 0; tries < 20000; tries++) {
+      const c = { seed, firm: pick(FIRMS), n: pick([5, 8, 10, 10, 15, 20]), inv: Math.round(u(4, 60)) * 50000, cgp: pick([5, 10, 10, 15, 20]), q: Math.round(u(20, 200)) * 50, ti: pick([3.65, 8.65, 9.25, 11.25]), pres: pick([8, 8, 8, 12, 16]), ir: 34, tma: Math.round(u(10, 18)) };
+      c.p = Math.round(u(4, 80)) * 5; c.cv = Math.round(c.p * u(0.3, 0.6)); c.gf = Math.round(c.q * c.p * u(0.08, 0.2) / 5000) * 5000; c.vr = Math.round(c.inv * u(0.05, 0.25) / 10000) * 10000;
+      const x = finishFCP(c); if (x.lo <= 0 || x.ll <= 0 || x.lo / x.rb > 0.35 || x.tir == null || x.tir <= 0.005 || (x.vpl > 0) !== wantPos || Math.abs(x.vpl) < 0.03 * (x.inv + x.cg)) continue;
+      if (x.vpl > 0 && x.pbd == null) continue; return x;
+    }
+    return generateFCP(seed + 1000003);
+  }
+  function finishFCP(c) {
+    c.reg = 'presumido'; c.name = c.firm[3] + ' ' + c.firm[0]; c.cg = c.inv * c.cgp / 100; c.rb = c.q * c.p; c.imp = c.rb * c.ti / 100; c.rl = c.rb - c.imp; c.gv = c.q * c.cv; c.lo = c.rl - c.gv - c.gf;
+    c.lt = c.rb * c.pres / 100; c.irv = c.lt * c.ir / 100; c.ll = c.lo - c.irv; c.dep = 0;
+    c.fl = [-(c.inv + c.cg)]; for (let t = 1; t <= c.n; t++) c.fl.push(c.ll + (t === c.n ? c.vr + c.cg : 0));
+    const i = c.tma / 100; c.vpl = npv(c.fl, i); c.tir = irr(c.fl); c.pbs = payback(c.fl); c.disc = c.fl.map((v, t) => v / Math.pow(1 + i, t)); c.pbd = payback(c.disc);
+    c.vpe = c.disc.slice(1).reduce((a, v) => a + v, 0); c.il = c.vpe / -c.fl[0]; return c; }
+  function fieldsFCP(c) {
+    const F = [], one = (sec, id, code, label, ans, kind, tip, x) => F.push(Object.assign({ id, sec, row: id, code, label, col: 1, ans, kind, tip }, x || {}));
+    one('pr', 'inv', 'INVESTIMENTO', 'Investimento (Ano 0)', -c.inv, 'm', ['Saída de caixa na instalação do projeto. Entra negativa no fluxo.', fx('Investimento', '− valor do investimento')], { abs: 1 });
+    one('pr', 'cg', 'CAPITAL DE GIRO', 'Capital de Giro (Ano 0)', -c.cg, 'm', ['Recursos presos em estoques e recebíveis. Sai no Ano 0 e volta no último ano.', fx('Capital de Giro', 'Investimento × % do capital de giro')], { abs: 1 });
+    one('dre', 'rb', 'RECEITA BRUTA', 'Receita Bruta', c.rb, 'm', ['Produção e vendas constantes.', fx('Receita Bruta', 'Capacidade de produção × Preço de venda')]);
+    one('dre', 'imp', 'IMPOSTOS SOBRE A RECEITA BRUTA', 'Imposto sobre Receita Bruta', -c.imp, 'm', ['Tributos sobre as vendas (PIS, COFINS, ICMS…), calculados sobre a receita bruta.', fx('Impostos', 'Receita Bruta × alíquota sobre a receita')], { abs: 1 });
+    one('dre', 'rl', 'RECEITA LÍQUIDA', 'Receita Líquida', c.rl, 'm', ['Receita depois dos impostos sobre vendas.', fx('Receita Líquida', 'Receita Bruta − Impostos sobre a Receita Bruta')]);
+    one('dre', 'gv', 'GASTOS VARIÁVEIS', 'Gastos Variáveis', -c.gv, 'm', ['Gasto que acompanha a produção.', fx('Gastos Variáveis', 'Capacidade de produção × Gasto variável por unidade')], { abs: 1 });
+    one('dre', 'gf', 'GASTOS FIXOS', 'Gastos Fixos', -c.gf, 'm', ['Gasto anual que não depende da produção.', fx('Gastos Fixos', 'valor anual informado')], { abs: 1 });
+    one('dre', 'lo', 'LUCRO OPERACIONAL', 'Lucro Operacional', c.lo, 'm', ['Resultado da operação antes do IR e da CS.', fx('Lucro Operacional', 'Receita Líquida − Gastos Variáveis − Gastos Fixos')]);
+    one('dre', 'lt', 'LUCRO TRIBUTÁVEL', 'Lucro Tributável (presumido · não entra no fluxo)', c.lt, 'm', ['No Lucro Presumido o fisco não usa o lucro real da empresa: ele presume um lucro como percentual da receita bruta. Esse valor só serve de base para o IR e a CS; não é subtraído no fluxo.', fx('Lucro Tributável', 'Receita Bruta × % de presunção')]);
+    one('dre', 'irv', 'IMP. RENDA/CONTRIB. SOC.', 'Imposto de Renda / Contribuição Social', -c.irv, 'm', ['IR e CS calculados sobre o lucro presumido, e não sobre o lucro operacional.', fx('IR/CS', 'Lucro Tributável (presumido) × alíquota de IR e CS')], { abs: 1 });
+    one('dre', 'll', 'LUCRO LÍQUIDO', 'Lucro Líquido', c.ll, 'm', ['O IR/CS sai do lucro operacional (o lucro tributável não entra no fluxo).', fx('Lucro Líquido', 'Lucro Operacional − IR/CS')]);
+    one('aj', 'vr', 'VALOR RESIDUAL', 'Valor Residual (Ano ' + c.n + ')', c.vr, 'm', ['Valor dos ativos no fim da vida útil. Entra positivo no último ano.', fx('Valor Residual', 'valor informado no enunciado')]);
+    one('aj', 'rcg', 'RECUPERAÇÃO CAPITAL DE GIRO', 'Recuperação do Capital de Giro (Ano ' + c.n + ')', c.cg, 'm', ['O capital de giro volta ao caixa no encerramento.', fx('Recuperação', 'Capital de Giro investido no Ano 0')]);
+    const tf = fx('FC', 'Ano 0: Investimento + Capital de Giro · Anos 1 a ' + (c.n - 1) + ': Lucro Líquido · Ano ' + c.n + ': Lucro Líquido + Valor Residual + Recuperação do Giro');
+    [[0, 'FC ANO 0', c.fl[0]], [1, 'FC ANOS 1 A ' + (c.n - 1), c.fl[1]], [c.n, 'FC ANO ' + c.n, c.fl[c.n]]].forEach(([t, code, ans], i) => F.push({ id: 'fc' + t, sec: 'fl', row: 'fc', code, label: 'Fluxo de Caixa do Projeto', col: i, ans, kind: 'm', tip: ['Soma do que entra e sai do caixa. No Lucro Presumido não há ajuste de depreciação; o Ano 0 é negativo.', tf] }));
+    one('av', 'vpl', 'VPL', 'VPL à TMA', c.vpl, 'm', ['Valor criado pelo projeto, em dinheiro de hoje, acima da remuneração mínima exigida.', fx('VPL', 'Σ FC<sub>t</sub> ÷ (1 + TMA)<sup>t</sup>') + '<br><span class="fcfm">Excel: =VPL(TMA; FC1:FCn) + FC0</span>']);
+    one('av', 'tir', 'TIR', 'TIR (%)', c.tir * 100, 'p', ['Taxa que zera o VPL. Compare com a TMA.', fx('TIR', 'taxa i tal que Σ FC<sub>t</sub> ÷ (1 + i)<sup>t</sup> = 0') + '<br><span class="fcfm">Excel: =TIR(FC0:FCn)</span>']);
+    one('av', 'pbs', 'PAYBACK SIMPLES', 'Payback simples (anos)', c.pbs, 'a', ['Tempo para recuperar o investimento sem descontar os fluxos. Use fração de ano.', fx('Payback', 'anos completos + saldo que falta ÷ FC do ano seguinte')]);
+    if (c.pbd != null) one('av', 'pbd', 'PAYBACK DESCONTADO', 'Payback descontado (anos)', c.pbd, 'a', ['Igual ao simples, com cada fluxo trazido a valor presente pela TMA.', fx('Payback', 'anos completos + saldo descontado que falta ÷ FC descontado do ano seguinte')]);
+    one('av', 'il', 'IL', 'Índice de Lucratividade', c.il, 'x', ['Quanto volta, em valor presente, para cada $ 1 investido no Ano 0.', fx('IL', 'Σ FC<sub>t</sub> ÷ (1 + TMA)<sup>t</sup> (anos 1 a n) ÷ |FC<sub>0</sub>|')]);
+    one('av', 'dec', '', 'Decisão', c.vpl > 0 ? 'viavel' : 'inviavel', 'sel', ['Use o VPL: positivo, o projeto paga a TMA e ainda cria valor.', '<span class="fcfm">VPL &gt; 0 · TIR &gt; TMA · IL &gt; 1 → viável</span>'], { opts: DEC });
+    return F;
+  }
+
   function parseNum(s) { s = String(s).trim().replace(/[R$\s%]/g, ''); if (!s) return null; const neg = /^\(.*\)$/.test(s); s = s.replace(/[()]/g, '');
     if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
     const v = parseFloat(s); return isNaN(v) ? null : neg ? -v : v; }
@@ -4467,13 +4520,14 @@ if (store.last && store.last.player && store.players[store.last.player]) { cur =
     clearInterval(tick); if (st && !st.done) saveOpen(); st = null; const op = loadOpen(), h = hist(), n = h.length, best = n ? Math.max(...h.map((x) => x.score)) : null, avg = n ? h.reduce((a, x) => a + x.score, 0) / n : null, tm = n ? Math.round(h.reduce((a, x) => a + x.sec, 0) / n) : null;
     const STEPS = { fc: [['Ano 0', 'Lance o investimento na montagem e o capital de giro como saídas de caixa.'], ['Resultado anual', 'Monte receita, imposto do Simples, gastos variáveis e fixos até o lucro líquido.'], ['Ajustes do último ano', 'Some o valor residual e a recuperação do capital de giro.'], ['Fluxo do projeto', 'Feche o fluxo de caixa de cada ano, do Ano 0 ao fim do horizonte.'], ['VPL, TIR e paybacks', 'Avalie o projeto pela TMA: VPL, TIR, paybacks simples e descontado e IL.'], ['Decisão e parecer', 'Diga se o projeto é viável e compare seu parecer com o de referência.']] };
     STEPS.fcr = [['Ano 0', 'Lance o investimento e o capital de giro (percentual do investimento) como saídas de caixa.'], ['Resultado anual', 'Da receita bruta ao lucro líquido, com impostos sobre vendas, depreciação e IR/CS.'], ['Depreciação', 'Calcule pela vida útil e pelo valor residual; ela reduz o imposto e volta ao fluxo.'], ['Fluxo do projeto', 'Feche o fluxo do Ano 0, dos anos intermediários e do último ano.'], ['VPL, TIR e paybacks', 'Avalie o projeto pela TMA: VPL, TIR, paybacks simples e descontado e IL.'], ['Decisão e parecer', 'Diga se o investimento é viável e compare com o parecer de referência.']];
+    STEPS.fcp = [['Ano 0', 'Lance o investimento e o capital de giro (percentual do investimento) como saídas de caixa.'], ['Resultado anual', 'Da receita bruta ao lucro operacional, com o imposto sobre a receita bruta.'], ['Lucro presumido', 'Calcule o lucro tributável como % da receita bruta: ele só serve de base para o IR/CS e não entra no fluxo.'], ['Fluxo do projeto', 'Lucro líquido = lucro operacional − IR/CS. Feche o Ano 0, os anos intermediários e o último ano.'], ['VPL, TIR e paybacks', 'Avalie o projeto pela TMA: VPL, TIR, paybacks simples e descontado e IL.'], ['Decisão e parecer', 'Diga se o investimento é viável e compare com o parecer de referência.']];
     STEPS.eva = [['Modelo dinâmico', 'Reclassifique o balanço em contas erráticas, cíclicas e de longo prazo.'], ['ST, NCG e CDG', 'Calcule os três indicadores e identifique a estrutura financeira de cada ano.'], ['Ciclo financeiro', 'Monte PME, PMR e PMP em dias e confirme a NCG pelo ciclo.'], ['Problema de gestão', 'Ache o prazo de estocagem que cabe no teto de investimento em NCG.'], ['EVA', 'Chegue ao mesmo valor por quatro caminhos: ROCE, NOPAT, custo das fontes e ROE.'], ['Parecer', 'Escreva sua análise de risco e de valor e compare com a de referência.']];
     const stepsHTML = (k) => STEPS[k].map((x, i) => `<div><i>${i + 1}</i><b>${x[0]}</b><span>${x[1]}</span></div>`).join(''); lobby.steps = stepsHTML;
-    const KN = { eva: 'Modelo dinâmico e EVA', fc: 'Fluxo de caixa · Simples', fcr: 'Fluxo de caixa · Lucro Real' };
+    const KN = { eva: 'Modelo dinâmico e EVA', fc: 'Fluxo de caixa · Simples', fcr: 'Fluxo de caixa · Lucro Real', fcp: 'Fluxo de caixa · Lucro Presumido' };
     const badge = (s) => { const p = s / 75; return `<span class="fcnote ${p >= 0.9 ? 'g' : p >= 0.6 ? 'y' : 'r'}">${f2(s)}</span>`; };
     root().innerHTML = `<div class="fcbar"><b>Casos de Finanças</b><span class="pill">Jogador: ${esc(player)}</span><span class="sp"></span><button class="btn" data-a="exit">Voltar ao Simulador</button></div><div class="fcw fclob">
-      <div class="fchero"><div><h1>Treine análise financeira com casos novos a cada rodada</h1><p>Escolha o tipo de exercício: a análise do balanço de uma empresa fictícia (modelo dinâmico, ciclo financeiro e EVA) ou a avaliação de um novo negócio pelo fluxo de caixa, no Simples Nacional ou no Lucro Real (VPL, TIR e payback). Você confere na hora e recebe uma nota de 0 a 75.</p></div>
-        <div class="fcgo"><label>Tipo de caso<select id="fcType"><option value="eva"${lastKind === 'eva' ? ' selected' : ''}>Modelo dinâmico e EVA</option><option value="fc"${lastKind === 'fc' ? ' selected' : ''}>Fluxo de caixa · Simples</option><option value="fcr"${lastKind === 'fcr' ? ' selected' : ''}>Fluxo de caixa · Lucro Real</option></select></label><label>Número do caso<input id="fcSeed" type="number" min="1" value="${Math.floor(Math.random() * 9000) + 1000}"></label><label>Dicas<select id="fcHints"><option value="1">Permitidas (com desconto)</option><option value="0">Desligadas (modo prova)</option></select></label><button class="btn pri big" data-a="start">Começar caso</button><button class="btn big" data-a="imp">Importar Excel preenchido</button><span class="note">O mesmo número gera sempre o mesmo caso. Nos fluxos de caixa, o caso 1 é o exercício da aula (loja de calçados no Simples; fábrica de ração no Lucro Real).</span></div></div>
+      <div class="fchero"><div><h1>Treine análise financeira com casos novos a cada rodada</h1><p>Escolha o tipo de exercício: a análise do balanço de uma empresa fictícia (modelo dinâmico, ciclo financeiro e EVA) ou a avaliação de um novo negócio pelo fluxo de caixa, no Simples Nacional, no Lucro Real ou no Lucro Presumido (VPL, TIR e payback). Você confere na hora e recebe uma nota de 0 a 75.</p></div>
+        <div class="fcgo"><label>Tipo de caso<select id="fcType"><option value="eva"${lastKind === 'eva' ? ' selected' : ''}>Modelo dinâmico e EVA</option><option value="fc"${lastKind === 'fc' ? ' selected' : ''}>Fluxo de caixa · Simples</option><option value="fcr"${lastKind === 'fcr' ? ' selected' : ''}>Fluxo de caixa · Lucro Real</option><option value="fcp"${lastKind === 'fcp' ? ' selected' : ''}>Fluxo de caixa · Lucro Presumido</option></select></label><label>Número do caso<input id="fcSeed" type="number" min="1" value="${Math.floor(Math.random() * 9000) + 1000}"></label><label>Dicas<select id="fcHints"><option value="1">Permitidas (com desconto)</option><option value="0">Desligadas (modo prova)</option></select></label><button class="btn pri big" data-a="start">Começar caso</button><button class="btn big" data-a="imp">Importar Excel preenchido</button><span class="note">O mesmo número gera sempre o mesmo caso. Nos fluxos de caixa, o caso 1 é o exercício da aula (loja de calçados no Simples; fábrica de ração no Lucro Real e no Presumido).</span></div></div>
       ${op ? `<div class="fcopen"><div><b>Caso ${op.seed} em andamento · ${KN[op.kind || 'eva']}</b><span>${Object.keys(op.okSet || {}).length} de ${op.n || 42} campos certos · ${Object.values(op.val || {}).filter((v) => String(v).trim()).length} preenchidos · tempo ${clock(op.sec || 0)} · salvo em ${new Date(op.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span></div><span><button class="btn pri" data-a="resume">Continuar</button> <button class="btn" data-a="discard">Descartar</button></span></div>` : ''}
       ${xpBar(xpInfo(h), 1)}
       <div class="fcstats"><div><span>Casos resolvidos</span><b>${n}</b></div><div><span>Melhor nota</span><b>${best != null ? f2(best) : '–'}</b></div><div><span>Nota média</span><b>${avg != null ? f2(avg) : '–'}</b></div><div><span>Tempo médio</span><b>${tm != null ? clock(tm) : '–'}</b></div></div>
@@ -4637,7 +4691,7 @@ if (store.last && store.last.player && store.players[store.last.player]) { cur =
   }
   function viewHist(i) { const x = hist()[i]; if (!x || !x.snap) return; start(x.seed, x.snap.hints !== false, x.snap, x.kind, { at: x.at, score: x.score, xp: xpOf(x) }); }
   function start(seed, hints, sv, kind, rev) {
-    kind = kind === 'fc' || kind === 'fcr' ? kind : 'eva'; lastKind = kind; const c = kind === 'fc' ? generateFC(seed) : kind === 'fcr' ? generateFCR(seed) : generate(seed), F = kind === 'fc' ? fieldsFC(c) : kind === 'fcr' ? fieldsFCR(c) : fields(c); st = { c, F, hints, t0: Date.now(), done: false, val: {}, hint: {}, miss: {}, okSet: {} };
+    kind = kind === 'fc' || kind === 'fcr' || kind === 'fcp' ? kind : 'eva'; lastKind = kind; const c = kind === 'fc' ? generateFC(seed) : kind === 'fcr' ? generateFCR(seed) : kind === 'fcp' ? generateFCP(seed) : generate(seed), F = kind === 'fc' ? fieldsFC(c) : kind === 'fcr' ? fieldsFCR(c) : kind === 'fcp' ? fieldsFCP(c) : fields(c); st = { c, F, hints, t0: Date.now(), done: false, val: {}, hint: {}, miss: {}, okSet: {} };
     st.refs = {}; st.fref = {}; F.forEach((f) => { if (f.kind !== 'sel') st.fref[nk(codeOf(f))] = f.id; }); st.kind = kind;
     if (sv) { Object.assign(st, { val: sv.val || {}, hint: sv.hint || {}, miss: sv.miss || {}, okSet: sv.okSet || {}, lastBad: sv.lastBad || {}, txt: sv.txt || '', t0: Date.now() - (sv.sec || 0) * 1000 }); }
     if (rev) { st.done = true; st.review = rev; st.t1 = Date.now(); clearInterval(tick); draw(); root().scrollTop = 0; return; }
@@ -4654,7 +4708,7 @@ if (store.last && store.last.player && store.players[store.last.player]) { cur =
     return `<table><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`; }
 
   function draw() {
-    if (st.kind === 'fc') return drawFC(); if (st.kind === 'fcr') return drawFCR();
+    if (st.kind === 'fc') return drawFC(); if (st.kind === 'fcr' || st.kind === 'fcp') return drawFCR();
     const { c } = st, { a, b, dre } = c; st.lastBad = st.lastBad || {};
     const ref = (k, v) => { st.refs[nk(k)] = v; return ` data-ref="${esc(k)}"`; }, kk = (l) => l.replace(/^\(−\)\s*/, '').replace(/\s*[=−-]\s.*$/, '').replace(/ c\/ /, ' ').trim();
     const R = (l, x, y, cl, k) => `<tr class="${cl || 'i'}"><td>${l}</td><td${ref((k || kk(l)) + ' ' + c.y1, x)}>${f0(x)}</td><td${ref((k || kk(l)) + ' ' + c.y0, y)}>${f0(y)}</td></tr>`;
@@ -4707,29 +4761,29 @@ if (store.last && store.last.player && store.players[store.last.player]) { cur =
       ${end}<div class="acts">${st.done ? (st.review ? `<button class="btn pri" data-a="again" data-seed="${c.seed}" data-kind="${st.kind}">Refazer este caso</button>` : '<button class="btn pri" data-a="new">Novo caso</button>') + '<button class="btn" data-a="lobby">Histórico</button>' : '<button class="btn" data-a="check">Conferir preenchidos</button><button class="btn pri" data-a="finish">Entregar caso</button>'}</div></div>`;
   }
   function drawFCR() {
-    const { c } = st, un = c.firm[2]; st.lastBad = st.lastBad || {};
+    const { c } = st, un = c.firm[2], PR = c.reg === 'presumido'; st.lastBad = st.lastBad || {};
     const ref = (k, v) => { st.refs[nk(k)] = v; return ` data-ref="${esc(k)}"`; }, money = (v) => 'R$ ' + f2(v);
     const L = (lab, k, v, txt) => `<tr><td>${lab}</td><td${ref(k, v)}>${txt || money(v)}</td></tr>`;
     const dados = `<table><thead><tr><th>Dados do projeto</th><th>Valor</th></tr></thead><tbody>${L('Valor do investimento', 'Investimento', c.inv)}${L('Capacidade de produção', 'Capacidade', c.q, f0(c.q) + ' ' + un + ' / ano')}${L('Capital de giro (% do valor do investimento)', 'Capital de Giro %', c.cgp, f2(c.cgp) + '% do investimento')}${L('Preço de venda do produto', 'Preço', c.p, money(c.p) + ' / ' + un)}${L('Impostos sobre a receita bruta', 'Impostos %', c.ti, f2(c.ti) + '%')}${L('Gasto variável', 'Gasto variável', c.cv, money(c.cv) + ' / ' + un)}${L('Gasto fixo', 'Gasto fixo', c.gf, money(c.gf) + ' / ano')}</tbody></table>`;
-    const prem = `<table><thead><tr><th>Premissas</th><th>Valor</th></tr></thead><tbody>${L('Vida útil do projeto', 'Vida útil', c.n, c.n + ' anos')}${L('Valor residual', 'Valor residual', c.vr)}${L('Alíquota de Imposto de Renda e Contribuição Social', 'Alíquota IR', c.ir, f2(c.ir) + '%')}${L('Remuneração mínima exigida (TMA)', 'TMA', c.tma, f2(c.tma) + '% a.a.')}</tbody></table>`;
+    const prem = `<table><thead><tr><th>Premissas</th><th>Valor</th></tr></thead><tbody>${L('Vida útil do projeto', 'Vida útil', c.n, c.n + ' anos')}${L('Valor residual', 'Valor residual', c.vr)}${PR ? L('Percentual de presunção do lucro (sobre a receita bruta)', 'Presunção %', c.pres, f2(c.pres) + '%') : ''}${L('Alíquota de Imposto de Renda e Contribuição Social', 'Alíquota IR', c.ir, f2(c.ir) + '%')}${L('Remuneração mínima exigida (TMA)', 'TMA', c.tma, f2(c.tma) + '% a.a.')}</tbody></table>`;
     const sec = Math.floor(((st.done ? st.t1 : Date.now()) - st.t0) / 1000), nOk = Object.keys(st.okSet).length;
     let end = '';
     if (st.done) { const ok = c.vpl > 0, ec = c.dep * c.ir / 100;
       end = `<h3>Resultado</h3><div class="box"><p class="res">Nota: ${f2(score())} de 75 · ${nOk} de ${st.F.length} campos certos · tempo ${clock(sec)}${st.xpg ? ` · <span style="color:#7a4d00">+${st.xpg.xp} XP</span>` : st.review && st.review.xp != null ? ` · <span style="color:#7a4d00">+${st.review.xp} XP</span>` : ''}</p>
-        <p><b>Parecer de referência.</b> O projeto exige R$ ${f2(-c.fl[0])} no Ano 0 e gera R$ ${f2(c.fl[1])} por ano, com R$ ${f2(c.vr + c.cg)} a mais no Ano ${c.n} pelo valor residual e pela volta do capital de giro. A depreciação de R$ ${f2(c.dep)} por ano não sai do caixa, mas reduz o IR e a CS em R$ ${f2(ec)} por ano. À TMA de ${f2(c.tma)}%, o VPL é de <b>R$ ${f2(c.vpl)}</b> e a TIR, de <b>${f2(c.tir * 100)}%</b>. ${ok ? `O projeto é <b>viável</b>: cada R$ 1 investido volta como R$ ${f2(c.il)} em valor presente.` : `O projeto é <b>inviável</b> à TMA exigida: cada R$ 1 investido volta como apenas R$ ${f2(c.il)} em valor presente.`}</p>
+        <p><b>Parecer de referência.</b> O projeto exige R$ ${f2(-c.fl[0])} no Ano 0 e gera R$ ${f2(c.fl[1])} por ano, com R$ ${f2(c.vr + c.cg)} a mais no Ano ${c.n} pelo valor residual e pela volta do capital de giro. ${PR ? `O IR e a CS incidem sobre um lucro presumido de R$ ${f2(c.lt)} (${f2(c.pres)}% da receita bruta), e não sobre o lucro operacional de R$ ${f2(c.lo)}: são R$ ${f2(c.irv)} por ano.` : `A depreciação de R$ ${f2(c.dep)} por ano não sai do caixa, mas reduz o IR e a CS em R$ ${f2(ec)} por ano.`} À TMA de ${f2(c.tma)}%, o VPL é de <b>R$ ${f2(c.vpl)}</b> e a TIR, de <b>${f2(c.tir * 100)}%</b>. ${ok ? `O projeto é <b>viável</b>: cada R$ 1 investido volta como R$ ${f2(c.il)} em valor presente.` : `O projeto é <b>inviável</b> à TMA exigida: cada R$ 1 investido volta como apenas R$ ${f2(c.il)} em valor presente.`}</p>
         <p><b>Recuperação do investimento.</b> O payback simples é de ${f2(c.pbs)} anos${c.pbd != null ? ` e o descontado, de ${f2(c.pbd)} anos` : `, mas, descontando os fluxos pela TMA, o investimento não se paga dentro dos ${c.n} anos`}, numa vida útil de ${c.n} anos.</p>
-        <p class="note">Diferença para o Simples: aqui o imposto sobre vendas e o IR/CS são separados, e a depreciação entra duas vezes — subtraída para calcular o imposto e somada de volta no fluxo.</p></div>`; }
+        <p class="note">${PR ? 'Diferença para o Lucro Real: no Presumido o IR/CS sai de um lucro presumido (percentual da receita bruta), então a depreciação não reduz o imposto e não há ajuste de depreciação no fluxo. Quanto maior a margem real acima da presunção, mais vantajoso o regime.' : 'Diferença para o Simples: aqui o imposto sobre vendas e o IR/CS são separados, e a depreciação entra duas vezes — subtraída para calcular o imposto e somada de volta no fluxo.'}</p></div>`; }
     const heads = ['Discriminação', 'Ano 0', 'Anos 1 a ' + (c.n - 1), 'Ano ' + c.n];
     root().innerHTML = `<div class="fcbar"><b>Casos de Finanças</b><span class="pill">Caso ${c.seed} · ${esc(c.name)}</span>${st.review ? `<span class="pill" style="background:#fdf3cf;color:#5a4300">Resolvido em ${new Date(st.review.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span>` : ''}<span class="pill">Tempo <span id="fcClock">${clock(sec)}</span></span><span class="pill">Certos ${nOk}/${st.F.length}</span><span class="pill">Nota ${f2(score())}</span><span class="sp"></span><button class="btn" data-a="concepts">Resumos</button><button class="btn" data-a="pin">${st.pin ? 'Soltar dados' : 'Fixar dados'}</button>${st.done ? '' : '<button class="btn" data-a="xlsx">Baixar Excel</button><button class="btn" data-a="imp">Importar Excel</button><button class="btn" data-a="save" id="fcSaved" title="O caso também é salvo automaticamente">Salvar</button>'}<button class="btn" data-a="lobby">${st.done ? 'Voltar ao histórico' : 'Salvar e sair'}</button></div><div class="fcw">${st.msg ? `<div class="fcmsg">${esc(st.msg)}</div>` : ''}
-      <h3>Exercício sobre fluxo de caixa · tributação pelo Lucro Real</h3><div class="box"><p>A empresa <b>${esc(c.firm[0])}</b> está planejando a instalação de ${esc(c.firm[1])}. Monte o fluxo de caixa desse investimento considerando <b>produção e vendas constantes durante os ${c.n} anos</b> de vida útil. A depreciação é linear: (investimento − valor residual) ÷ vida útil.</p>${c.given ? '<p class="note">A TMA não faz parte do enunciado da aula; foi acrescentada para a avaliação econômica (bloco 5).</p>' : ''}</div>
-      <div class="fxhelp"><b>Fórmulas como no Excel.</b> Comece o campo com <code>=</code> e clique nos dados ou em outros campos, por exemplo <code>=[Investimento]*[Capital de Giro %]/100</code> ou <code>=([Investimento]-[Valor residual])/[Vida útil]</code>. Saídas de caixa podem ir com ou sem sinal de menos, exceto no fluxo do projeto, onde o Ano 0 é negativo. Enter confirma, Esc cancela. Prefere o Excel? Use “Baixar Excel”, preencha e volte com “Importar Excel”.</div>
+      <h3>Exercício sobre fluxo de caixa · tributação pelo ${PR ? 'Lucro Presumido' : 'Lucro Real'}</h3><div class="box"><p>A empresa <b>${esc(c.firm[0])}</b> está planejando a instalação de ${esc(c.firm[1])}. Monte o fluxo de caixa desse investimento considerando <b>produção e vendas constantes durante os ${c.n} anos</b> de vida útil. ${PR ? `O IR e a CS incidem sobre o lucro presumido: ${f2(c.pres)}% da receita bruta.` : 'A depreciação é linear: (investimento − valor residual) ÷ vida útil.'}</p>${c.given ? '<p class="note">A TMA não faz parte do enunciado da aula; foi acrescentada para a avaliação econômica (bloco 5).</p>' : ''}</div>
+      <div class="fxhelp"><b>Fórmulas como no Excel.</b> Comece o campo com <code>=</code> e clique nos dados ou em outros campos, por exemplo <code>=[Investimento]*[Capital de Giro %]/100</code> ou <code>${PR ? '=[Capacidade]*[Preço]*[Presunção %]/100' : '=([Investimento]-[Valor residual])/[Vida útil]'}</code>. Saídas de caixa podem ir com ou sem sinal de menos, exceto no fluxo do projeto, onde o Ano 0 é negativo. Enter confirma, Esc cancela. Prefere o Excel? Use “Baixar Excel”, preencha e volte com “Importar Excel”.</div>
       <div id="fcStm" class="g2e${st.pin ? ' pin' : ''}">${dados}${prem}</div>
       <h3>1. Ano 0 · investimentos <a href="#" class="cglink" data-a="concepts">Capital de giro aqui é a NCG do projeto: ver resumo</a></h3>${tbl('pr', ['Discriminação', 'Ano 0'])}
       <h3>2. Resultado de cada ano · Anos 1 a ${c.n}</h3>${tbl('dre', ['Discriminação', 'Cada ano'])}
       <h3>3. Ajustes</h3>${tbl('aj', ['Discriminação', 'Valor'])}
       <h3>4. Fluxo de caixa do projeto</h3><div class="fcgrid">${tbl('fl', heads)}</div>
       <h3>5. Avaliação econômica · TMA de ${f2(c.tma)}% a.a.</h3>${tbl('av', ['Indicador', 'Valor'])}
-      <h3>6. Parecer</h3><p>A ${esc(c.firm[0])} deve fazer o investimento? Qual é o peso da depreciação e do imposto de renda no resultado?</p><textarea id="fcTxt" placeholder="Escreva seu parecer. Ele não vale pontos; ao entregar, você compara com o parecer de referência."${st.done ? ' disabled' : ''}>${esc(st.txt || '')}</textarea>
+      <h3>6. Parecer</h3><p>A ${esc(c.firm[0])} deve fazer o investimento? ${PR ? 'O Lucro Presumido é um bom regime para este negócio?' : 'Qual é o peso da depreciação e do imposto de renda no resultado?'}</p><textarea id="fcTxt" placeholder="Escreva seu parecer. Ele não vale pontos; ao entregar, você compara com o parecer de referência."${st.done ? ' disabled' : ''}>${esc(st.txt || '')}</textarea>
       ${end}<div class="acts">${st.done ? (st.review ? `<button class="btn pri" data-a="again" data-seed="${c.seed}" data-kind="${st.kind}">Refazer este caso</button>` : '<button class="btn pri" data-a="new">Novo caso</button>') + '<button class="btn" data-a="lobby">Histórico</button>' : '<button class="btn" data-a="check">Conferir preenchidos</button><button class="btn pri" data-a="finish">Entregar caso</button>'}</div></div>`;
   }
   function check() { st.F.forEach((f) => { const v = (st.val[f.id] || '').trim(); if (!v || st.okSet[f.id]) return; if (right(f, v)) st.okSet[f.id] = 1; else if (st.lastBad[f.id] !== v) { st.miss[f.id] = (st.miss[f.id] || 0) + 1; st.lastBad[f.id] = v; } }); }
@@ -4869,6 +4923,37 @@ if (store.last && store.last.player && store.players[store.last.player]) { cur =
     S('A52', st.txt || null, { wrap: 1, fill: XF.fcIn }); M(`A52:${last}57`); map.push(['txt', 'Planilha1', 'A52', 'txt']);
     return map;
   }
+  function sheetFCP(wb) {
+    const { c } = st, n = c.n, ws = wb.addWorksheet('Planilha1', { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } }), map = [];
+    const col = (t) => String.fromCharCode(68 + t), last = col(n);
+    ws.columns = [36, 12.9, 17, 15.7].concat(Array.from({ length: n }, () => 14.1)).map((w) => ({ width: w }));
+    const S = (addr, v, o) => { const x = ws.getCell(addr); x.value = v; o = o || {}; if (o.b) x.font = { name: 'Calibri', size: 11, bold: true }; if (o.nf) x.numFmt = o.nf; if (o.fill) x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: o.fill } }; if (o.wrap) x.alignment = { wrapText: true, vertical: 'top' }; if (o.c) x.alignment = { horizontal: 'center', vertical: 'middle' }; return x; };
+    const IN = (addr, id, nf, fill) => { const f = st.F.find((x) => x.id === id); const x = S(addr, f ? curNum(f) : null, { nf, fill: fill || XF.fcIn, b: fill === XF.th }); if (f && f.kind === 'sel') x.dataValidation = { type: 'list', allowBlank: true, formulae: ['"' + f.opts.map((o) => o[1]).join(',') + '"'] }; if (f) map.push([id, 'Planilha1', addr, f.kind]); return x; };
+    const M = (r) => ws.mergeCells(r);
+    [['Pós- graduação em Gestão de Negócios'], ['Análise Econômica de Investimentos'], ['Exemplo de Fluxo de Caixa - Lucro Presumido · Caso ' + c.seed + ' · Participante: ' + player]].forEach((r, i) => { S('A' + (i + 1), null, { fill: XF.cab }); S('B' + (i + 1), r[0], { b: 1, fill: XF.cab, c: 1 }); M(`B${i + 1}:${last}${i + 1}`); });
+    S('A5', `Projeto ${c.name} - avaliação econômica - Lucro Presumido`, { fill: XF.th, c: 1 }); M(`A5:${last}5`);
+    S('A6', 'Discriminação', { b: 1, fill: XF.th, c: 1 }); M('A6:A7'); S('B6', 'Quantidade', { b: 1, fill: XF.th, c: 1 }); M('B6:B7'); S('C6', 'Informações', { b: 1, fill: XF.th, c: 1 }); M('C6:C7');
+    S('D6', 'Ano', { fill: XF.th, c: 1 }); M(`D6:${last}6`); for (let t = 0; t <= n; t++) S(col(t) + '7', t, { b: 1, fill: XF.th, c: 1 });
+    const rows = [[8, 'Investimento'], [9, 'Capital de Giro'], [10, 'Receita Bruta', 'rb'], [11, 'Imposto sobre Receita Bruta', 'imp'], [12, 'Receita Liquida', 'rl'], [13, 'Gastos Variaveis', 'gv'], [14, 'Gastos Fixos (mensais/anuais)', 'gf'], [15, 'Lucro Operacional', 'lo'], [16, 'Lucro Tributável (não entra no fluxo de caixa)', 'lt'], [17, 'Imposto de Renda/Contribuição Social', 'irv'], [18, 'Lucro Liquido', 'll'], [19, 'Ajustes']];
+    rows.forEach(([r, lab, id]) => { S('A' + r, lab); if (!id) return; IN('E' + r, id, NF.rs); for (let t = 2; t <= n; t++) S(col(t) + r, null, { nf: NF.rs, fill: XF.fcIn }); });
+    IN('D8', 'inv', NF.rs); IN('D9', 'cg', NF.rs);
+    S('B10', c.q, { nf: '_-* #,##0_-;\\-* #,##0_-;_-* "-"??_-;_-@' }); S('C10', c.p, { nf: NF.rs }); S('C11', c.ti / 100, { nf: '0.00%' }); S('C13', c.cv, { nf: NF.rs }); S('C14', c.gf, { nf: NF.rs });
+    S('C16', c.pres / 100, { nf: '0%' }); S('C17', c.ir / 100, { nf: '0%' });
+    S('A20', 'Valor Residual'); IN(last + '20', 'vr', NF.rs); S('A21', 'Recuperação do Capital de Giro'); IN(last + '21', 'rcg', NF.rs);
+    S('A22', 'Fluxo de Caixa do Projeto', { b: 1, fill: XF.th }); ['B22', 'C22'].forEach((k) => S(k, null, { fill: XF.th }));
+    for (let t = 0; t <= n; t++) { if (t === 0 || t === 1 || t === n) IN(col(t) + '22', 'fc' + t, NF.rs, XF.th); else S(col(t) + '22', null, { nf: NF.rs, fill: XF.th, b: 1 }); }
+    S('A26', 'Avaliação Econômica', { b: 1, fill: XF.cab, c: 1 }); M(`A26:${last}26`);
+    S('A27', 'TMA (remuneração mínima exigida)'); S('C27', c.tma / 100, { nf: '0.00%', b: 1 });
+    [['VPL à TMA', 'vpl', NF.rs], ['TIR', 'tir', NF.p], ['Payback simples (anos)', 'pbs', NF.a], ['Payback descontado (anos)', 'pbd', NF.a], ['Índice de Lucratividade', 'il', NF.a], ['Decisão (Viável / Inviável)', 'dec']].forEach(([lab, id, nf], i) => { const r = 28 + i; S('A' + r, lab);
+      if (id === 'pbd' && c.pbd == null) { S('D' + r, 'O investimento não se paga dentro da vida útil quando descontado pela TMA (campo sem nota).'); return; } IN('D' + r, id, nf); });
+    S('A35', 'Dados do projeto', { b: 1, fill: XF.cab, c: 1 }); M(`A35:${last}35`);
+    S('A36', `A empresa ${c.firm[0]} está planejando a instalação de ${c.firm[1]}. Monte o fluxo de caixa desse investimento considerando produção e vendas constantes durante os ${n} anos. Lucro Presumido: o lucro tributável é ${c.pres}% da receita bruta e o IR/CS (${c.ir}%) incide sobre ele.`, { wrap: 1 }); M(`A36:${last}36`); ws.getRow(36).height = 34;
+    [['Valor do investimento', c.inv, NF.rs], ['Capacidade de produção (' + c.firm[2] + ' por ano)', c.q, NF.q], ['Capital de giro (% do valor do investimento)', c.cgp / 100, '0%'], ['Preço de venda do produto (por ' + c.firm[2] + ')', c.p, NF.rs], ['Impostos sobre a receita bruta', c.ti / 100, '0.00%'], ['Gasto variável (por ' + c.firm[2] + ')', c.cv, NF.rs], ['Gasto fixo (por ano)', c.gf, NF.rs], ['Vida útil do projeto (anos)', n, '0'], ['Valor residual', c.vr, NF.rs], ['Percentual de presunção do lucro', c.pres / 100, '0%'], ['Alíquota de IR e Contribuição Social', c.ir / 100, '0%'], ['Remuneração mínima exigida (TMA)', c.tma / 100, '0.00%']].forEach(([lab, v, nf], i) => { S('A' + (37 + i), lab); S('C' + (37 + i), v, { nf, b: 1 }); });
+    S('A50', 'Células cinza: preencha (pode usar fórmulas). As notas consideram o Ano 0, o Ano 1 e o último ano; preencha os demais para usar VPL e TIR do Excel. Ao terminar, salve e importe no app em Casos de Finanças → Importar Excel.');
+    S('A51', 'Parecer: a empresa deve fazer o investimento? O Lucro Presumido é um bom regime para este negócio?', { b: 1, fill: XF.cab }); M(`A51:${last}51`);
+    S('A52', st.txt || null, { wrap: 1, fill: XF.fcIn }); M(`A52:${last}57`); map.push(['txt', 'Planilha1', 'A52', 'txt']);
+    return map;
+  }
   // aviso dentro da página (a janela nativa não mostra alert/confirm do navegador)
   function note(msg, yes) {
     let o = document.getElementById('fcNote'); if (o) o.remove();
@@ -4889,9 +4974,9 @@ if (store.last && store.last.player && store.players[store.last.player]) { cur =
     if (!window.ExcelJS) { note('A biblioteca de Excel não carregou.'); return; }
     const wb = new ExcelJS.Workbook(); wb.creator = 'Simulador Empresarial'; wb.created = new Date();
     if (st.kind === 'eva') { const bin = atob(TPL_VA), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); await wb.xlsx.load(u8.buffer); }
-    const map = st.kind === 'fc' ? sheetFC(wb) : st.kind === 'fcr' ? sheetFCR(wb) : sheetEVA(wb), ctl = wb.addWorksheet('_controle'); ctl.state = 'veryHidden';
+    const map = st.kind === 'fc' ? sheetFC(wb) : st.kind === 'fcr' ? sheetFCR(wb) : st.kind === 'fcp' ? sheetFCP(wb) : sheetEVA(wb), ctl = wb.addWorksheet('_controle'); ctl.state = 'veryHidden';
     ctl.addRow(['simfin', 1]); ctl.addRow(['kind', st.kind]); ctl.addRow(['seed', st.c.seed]); ctl.addRow(['player', player]); map.forEach((r) => ctl.addRow(['f'].concat(r)));
-    const buf = await wb.xlsx.writeBuffer(), nm = `Caso_${st.c.seed}_${st.kind === 'fc' ? 'Fluxo_de_Caixa_Simples' : st.kind === 'fcr' ? 'Fluxo_de_Caixa_Lucro_Real' : 'Modelo_Dinamico_EVA'}_${String(player).replace(/[^\wÀ-ú-]+/g, '_')}.xlsx`;
+    const buf = await wb.xlsx.writeBuffer(), nm = `Caso_${st.c.seed}_${st.kind === 'fc' ? 'Fluxo_de_Caixa_Simples' : st.kind === 'fcp' ? 'Fluxo_de_Caixa_Lucro_Presumido' : st.kind === 'fcr' ? 'Fluxo_de_Caixa_Lucro_Real' : 'Modelo_Dinamico_EVA'}_${String(player).replace(/[^\wÀ-ú-]+/g, '_')}.xlsx`;
     saveOpen(); saveBytes(nm, buf);
   }
   function cellVal(v) { if (v == null) return null; if (typeof v === 'object') { if (v instanceof Date) return null; if ('result' in v) return v.result == null || typeof v.result === 'object' ? null : v.result; if ('formula' in v || 'sharedFormula' in v) return undefined; if (v.richText) return v.richText.map((x) => x.text).join(''); if (v.text) return v.text; return null; } return v; }
@@ -4923,7 +5008,7 @@ if (store.last && store.last.player && store.players[store.last.player]) { cur =
 
   let onExit = null, lastKind = 'eva';
   window.FinXP = (h) => { const i = xpInfo(h || []); return { info: i, html: `<div class="xpbar" style="background:#fff;border:1px solid #e0b84a;border-radius:10px;padding:10px 14px;margin:0 0 10px"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px"><span style="background:#7a4d00;color:#fff;border-radius:12px;padding:2px 10px;font:700 12px system-ui">Nível ${i.lvl}</span><b>${esc(i.title)}</b><span style="margin-left:auto;color:#666b70;font-size:12.5px">${f0(i.cur)} / ${f0(i.need)} XP · total ${f0(i.tot)} XP</span></div><div style="height:10px;background:#f1e7cc;border-radius:5px;overflow:hidden"><i style="display:block;height:100%;width:${i.pct.toFixed(1)}%;background:linear-gradient(90deg,#f0b429,#e07b00)"></i></div></div>` }; };
-  window.FinCases = { open(p, store, o) { player = p || 'Jogador'; io = store || null; st = null; o = o || {}; onExit = o.onExit || null; const op = o.resume && loadOpen(); if (o.view != null) { viewHist(o.view); if (!st) lobby(); } else if (op) start(op.seed, op.hints, op, op.kind); else if (o.seed) start(o.seed, true, null, o.kind); else lobby(); root().classList.add('on'); }, generate, fields, generateFC, fieldsFC, generateFCR, fieldsFCR, right, TYPES };
+  window.FinCases = { open(p, store, o) { player = p || 'Jogador'; io = store || null; st = null; o = o || {}; onExit = o.onExit || null; const op = o.resume && loadOpen(); if (o.view != null) { viewHist(o.view); if (!st) lobby(); } else if (op) start(op.seed, op.hints, op, op.kind); else if (o.seed) start(o.seed, true, null, o.kind); else lobby(); root().classList.add('on'); }, generate, fields, generateFC, fieldsFC, generateFCR, fieldsFCR, generateFCP, fieldsFCP, right, TYPES };
 })();
 
 </script>

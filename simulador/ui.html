@@ -150,7 +150,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .news{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px}.ncols{columns:2 280px;column-gap:28px}.nitem{break-inside:avoid;margin:0 0 18px}.nitem h4{font-size:19px;text-align:center;margin:0 0 6px;text-transform:uppercase}.nitem p{margin:0;text-align:justify;white-space:pre-line;font-size:15px}.nhl h4{font-size:26px}.nhl p{font-size:17px}
 .ninfo{background:#eeeeee;border-radius:8px;padding:10px}.ninfo h4{text-align:center;margin:4px 0 8px}
 @media(max-width:900px){.news{grid-template-columns:minmax(0,1fr)}}
-.home{position:fixed;inset:0;z-index:60;background:radial-gradient(1200px 600px at 20% 0%,#4f8ad0 0%,#2a5a9a 45%,#132a4a 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.home{position:fixed;inset:0;z-index:60;background:radial-gradient(1200px 600px at 20% 0%,#4f8ad0 0%,#2a5a9a 45%,#132a4a 100%);display:flex;padding:20px;overflow:auto;overscroll-behavior:contain}.home>.hcard{margin:auto}
+html:has(.home:not(.off)),body:has(.home:not(.off)){overflow:hidden}
 .home.off{display:none}
 .bnf{margin:14px 0 4px;background:#f4f8fd;border:1px solid #d9e6f5;border-radius:10px;padding:10px 14px}.bnf summary{cursor:pointer;font-weight:700;font-size:15px;color:#1a4f9c}.bnf ul{margin:8px 0 2px;padding-left:20px;font-size:13.5px;line-height:1.45}.bnf li{margin:4px 0}
 .hcard{background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:720px;padding:28px 30px}
@@ -1875,7 +1876,7 @@ const CHAL = [
   { id: 'per3', t: 'Feche 3 períodos de simulação', xp: 30, ok: (C) => C.per.length >= 3 },
   { id: 'semdica', t: 'Resolva um caso de finanças sem usar dica', xp: 30, ok: (C) => C.cases.some((x) => (x.xpParts || []).some((p) => /Sem usar dicas/.test(p[0]))) },
   { id: 'caso80', t: 'Tire 60 pontos ou mais (80%) num caso', xp: 30, ok: (C) => C.cases.some((x) => (x.score || 0) >= 60) },
-  { id: 'fcase', t: 'Conclua um caso de fluxo de caixa (VPL e TIR)', xp: 30, ok: (C) => C.cases.some((x) => x.kind === 'fc' || x.kind === 'fcr') },
+  { id: 'fcase', t: 'Conclua um caso de fluxo de caixa (VPL e TIR)', xp: 30, ok: (C) => C.cases.some((x) => x.kind === 'fc' || x.kind === 'fcr' || x.kind === 'fcp') },
   { id: 'evacase', t: 'Conclua um caso de modelo dinâmico e EVA', xp: 30, ok: (C) => C.cases.some((x) => x.kind === 'eva' || !x.kind) }];
 function weekChallenges(wk) { const k = wk || weekKey(), n = sum([...k].map((ch) => ch.charCodeAt(0))); const simI = [0, 1, 2, 3, 4, 5], caseI = [6, 7, 8, 9];
   return [CHAL[simI[n % 6]], CHAL[simI[(n + 3) % 6] === simI[n % 6] ? simI[(n + 1) % 6] : simI[(n + 3) % 6]], CHAL[caseI[n % 4]]]; }
@@ -2462,7 +2463,7 @@ document.addEventListener('click', (e) => {
 }, true);
 
 // ================================================ JOGO: jogadores, saves, configurações, cronômetro, cenários
-const APPVER = '21/11 01:30';
+const APPVER = '29/11 22:50';
 const SKEY = 'simEnividia.store.v1';
 // N empresas no mercado: o tamanho do mercado acompanha o número de empresas (4 = jogo original)
 function setCompanies(p, n) { n = Math.max(2, Math.min(6, +n || 4)); p.nCompanies = n; delete p.marketScale; delete p.nRegions; return p; }
@@ -2557,10 +2558,10 @@ function showHome(step) {
         <div class="acts"><button class="btn pri" data-open="${x.id}">${x.ended ? 'Ver' : 'Continuar'}</button><button class="btn" data-ren="${x.id}">Renomear</button><button class="btn" data-del="${x.id}" style="color:#d0021b;border-color:#d0021b">Excluir</button></div></div>`; }).join('')}</div>`
     : '<p class="note">Nenhum jogo salvo ainda.</p>'}
     <div class="hsec"><h2>Casos de Finanças</h2><button class="btn pri" id="bCases">${fo ? 'Abrir casos' : 'Novo caso'}</button></div>
-    ${fo || fh.length ? `<div class="slist">${fo ? `<div class="slot"><div><b>Caso ${fo.seed}</b><span class="tag" style="background:#fdf3cf;color:#7a5a00">em andamento</span><span class="tag">${fo.kind === 'fc' ? 'Fluxo de caixa · Simples' : fo.kind === 'fcr' ? 'Fluxo de caixa · Lucro Real' : 'Modelo dinâmico e EVA'}</span>
+    ${fo || fh.length ? `<div class="slist">${fo ? `<div class="slot"><div><b>Caso ${fo.seed}</b><span class="tag" style="background:#fdf3cf;color:#7a5a00">em andamento</span><span class="tag">${fo.kind === 'fc' ? 'Fluxo de caixa · Simples' : fo.kind === 'fcr' ? 'Fluxo de caixa · Lucro Real' : fo.kind === 'fcp' ? 'Fluxo de caixa · Lucro Presumido' : 'Modelo dinâmico e EVA'}</span>
         <div class="meta">${Object.keys(fo.okSet || {}).length} de ${fo.n || 42} campos certos · tempo ${fclock(fo.sec || 0)}<br>Salvo em ${new Date(fo.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div></div>
         <div class="acts"><button class="btn pri" id="bCaseResume">Continuar</button><button class="btn" id="bCaseDrop" style="color:#d0021b;border-color:#d0021b">Descartar</button></div></div>` : ''}
-      ${fh.slice(0, 5).map((x, i) => `<div class="slot ended"><div><b>Caso ${x.seed}</b><span class="tag">arquivado</span><span class="tag">${x.kind === 'fc' ? 'Fluxo de caixa · Simples' : x.kind === 'fcr' ? 'Fluxo de caixa · Lucro Real' : 'Modelo dinâmico e EVA'}</span><span class="tag">${esc(x.type)}</span>
+      ${fh.slice(0, 5).map((x, i) => `<div class="slot ended"><div><b>Caso ${x.seed}</b><span class="tag">arquivado</span><span class="tag">${x.kind === 'fc' ? 'Fluxo de caixa · Simples' : x.kind === 'fcr' ? 'Fluxo de caixa · Lucro Real' : x.kind === 'fcp' ? 'Fluxo de caixa · Lucro Presumido' : 'Modelo dinâmico e EVA'}</span><span class="tag">${esc(x.type)}</span>
         <div class="meta">Nota ${f2(x.score)} de 75 · ${x.ok} de ${x.n} campos certos · tempo ${fclock(x.sec)} · <b style="color:#7a4d00">+${x.xp != null ? x.xp : Math.round(x.score)} XP</b><br>Arquivado em ${new Date(x.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div></div>
         <div class="acts">${x.snap ? `<button class="btn pri" data-caseview="${i}">Ver resolução</button>` : ''}<button class="btn" data-caseagain="${x.seed}" data-casekind="${x.kind || 'eva'}">Refazer</button></div></div>`).join('')}</div>${fh.length > 5 ? `<p class="note">Mais ${fh.length - 5} em Casos arquivados, em “${fo ? 'Abrir casos' : 'Novo caso'}”.</p>` : ''}`
     : '<p class="note">Nenhum caso resolvido ainda.</p>'}
@@ -3062,7 +3063,15 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('.menu')) closeMenus();
 });
 function closeMenus() { document.querySelectorAll('.sub.open').forEach((x) => x.classList.remove('open')); document.querySelectorAll('.menu').forEach((m) => { m.classList.remove('open'); m.firstElementChild.setAttribute('aria-expanded', 'false'); }); }
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenus(); document.querySelectorAll('.dlg.on').forEach((d) => d.classList.remove('on')); } });
+// Esc fecha o popup que está por cima (aviso, XP, dica, resumo, janela de diálogo, menu)
+window.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return;
+  const rm = (el) => { el.remove(); e.preventDefault(); e.stopImmediatePropagation(); return true; };
+  for (const id of ['fcNote', 'fcXP']) { const el = document.getElementById(id); if (el) return rm(el); }
+  const tip = document.querySelector('.fctip'); if (tip) return rm(tip);
+  const cg = document.getElementById('fcCg'); if (cg) return rm(cg);
+  const dl = [...document.querySelectorAll('.dlg.on')].pop(); if (dl) { dl.classList.remove('on'); e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if (document.querySelector('.menu.open, .sub.open')) { closeMenus(); e.preventDefault(); return; }
+  closeMenus(); }, true);
 $('perSel').onchange = (e) => { viewKey = e.target.value; render(); };
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== page && (PAGES[h])) { page = h; render(); } });
 $('bConfirm').onclick = () => {
